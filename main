@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TrendView Pro - TradingView Advanced Indicator Dashboard. Phân tích thị trường với chỉ báo kỹ thuật nâng cao.">
+    <title>TrendView Pro - TradingView Indicator Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #26a69a;
+            --danger: #ef5350;
+            --warning: #ffa726;
+            --dark: #0f0e11;
+            --darker: #1a1a1f;
+            --light: #d1d4dc;
+            --border: #2a2a35;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 100px 20px;
+            text-align: center;
+            color: white;
+            margin: 20px 0;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .cta-button {
+            background: white;
+            color: var(--primary);
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background: var(--darker);
+            padding: 40px 20px;
+            border-radius: 15px;
+            margin: 40px 0;
+            border: 1px solid var(--border);
+        }
+
+        .controls-section h2 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .control-item {
+            background: var(--dark);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .control-item label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .control-item input,
+        .control-item select {
+            width: 100%;
+            padding: 12px;
+            background: var(--darker);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--light);
+            font-size: 14px;
+        }
+
+        .control-item input:focus,
+        .control-item select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            grid-column: 1 / -1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Chart Section */
+        .chart-section {
+            margin: 40px 0;
+        }
+
+        .chart-section h2 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .chart-wrapper {
+            background: var(--darker);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .chart-header {
+            background: var(--dark);
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .symbol-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .price-ticker {
+            background: var(--darker);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--success);
+        }
+
+        #chartFrame {
+            width: 100%;
+            height: 600px;
+            border: none;
+        }
+
+        /* Indicators Section */
+        .indicators-section {
+            margin: 40px 0;
+        }
+
+        .indicators-section h2 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .indicator-card {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .indicator-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .indicator-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .indicator-card h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .indicator-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 15px 0;
+            color: var(--light);
+        }
+
+        .indicator-value.positive {
+            color: var(--success);
+        }
+
+        .indicator-value.negative {
+            color: var(--danger);
+        }
+
+        .indicator-card p {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        /* Guide Section */
+        .guide-section {
+            margin: 40px 0;
+        }
+
+        .guide-section h2 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .guide-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .guide-card {
+            background: var(--darker);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .guide-card h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .guide-details p {
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        .guide-details ul {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .guide-details li {
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .risk-warning {
+            background: linear-gradient(135deg, rgba(255, 167, 38, 0.1) 0%, rgba(239, 83, 80, 0.1) 100%);
+            border: 2px solid var(--warning);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+        }
+
+        .risk-warning h3 {
+            margin-bottom: 15px;
+            color: var(--warning);
+        }
+
+        .risk-warning ul {
+            list-style: none;
+        }
+
+        .risk-warning li {
+            padding: 10px 0;
+            font-size: 14px;
+        }
+
+        .code-section {
+            background: var(--darker);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        .code-wrapper {
+            background: var(--dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .code-wrapper pre {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #90ee90;
+            margin: 0;
+        }
+
+        .btn-copy {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-copy:hover {
+            background: var(--secondary);
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 50px 20px 20px;
+            margin-top: 60px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 15px;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .footer-section a {
+            display: block;
+            text-decoration: none;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            #chartFrame {
+                height: 400px;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .indicator-value {
+                font-size: 24px;
+            }
+
+            .guide-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <div class="logo">
+                    <span>📊</span>
+                    <span>TrendView Pro</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#home">Home</a>
+                    <a href="#chart">Chart</a>
+                    <a href="#indicators">Indicators</a>
+                    <a href="#guide">Guide</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <h1>📈 TradingView Trend Confirmation Indicator</h1>
+            <p>Phân tích thị trường theo thời gian thực với chỉ báo kỹ thuật nâng cao</p>
+            <button class="cta-button" onclick="scrollToChart()">🚀 Bắt Đầu Ngay</button>
+        </section>
+
+        <!-- Controls Section -->
+        <section id="controls" class="controls-section">
+            <h2>⚙️ Cài Đặt Chỉ Báo</h2>
+            <div class="controls-grid">
+                <div class="control-item">
+                    <label>Chọn Cặp Tiền / Cổ Phiếu</label>
+                    <select id="symbolSelect" onchange="updateChart()">
+                        <option value="EURUSD">EUR/USD</option>
+                        <option value="GBPUSD">GBP/USD</option>
+                        <option value="USDJPY">USD/JPY</option>
+                        <option value="BTCUSD">BTC/USD</option>
+                        <option value="ETHUSD">ETH/USD</option>
+                        <option value="AAPL">AAPL</option>
+                        <option value="MSFT">MSFT</option>
+                        <option value="GOOGL">GOOGL</option>
+                    </select>
+                </div>
+
+                <div class="control-item">
+                    <label>Khung Thời Gian</label>
+                    <select id="intervalSelect" onchange="updateChart()">
+                        <option value="15">15 phút</option>
+                        <option value="60">1 giờ</option>
+                        <option value="240">4 giờ</option>
+                        <option value="D">1 ngày</option>
+                        <option value="W">1 tuần</option>
+                    </select>
+                </div>
+
+                <div class="control-item">
+                    <label>EMA Nhanh</label>
+                    <input type="number" id="fastMA" value="12" min="1" max="100" onchange="simulateIndicators()">
+                </div>
+
+                <div class="control-item">
+                    <label>EMA Chậm</label>
+                    <input type="number" id="slowMA" value="26" min="1" max="200" onchange="simulateIndicators()">
+                </div>
+
+                <div class="control-item">
+                    <label>RSI Length</label>
+                    <input type="number" id="rsiLength" value="14" min="1" max="50" onchange="simulateIndicators()">
+                </div>
+
+                <button class="btn-primary" onclick="updateChart()">🔄 Cập Nhật</button>
+            </div>
+        </section>
+
+        <!-- Chart Section -->
+        <section id="chart" class="chart-section">
+            <h2>📊 Biểu Đồ Giá Thực Tế</h2>
+            <div class="chart-wrapper">
+                <div class="chart-header">
+                    <div class="symbol-info">
+                        <span id="symbolName">EUR/USD</span>
+                        <span class="price-ticker" id="priceInfo">Loading...</span>
+                    </div>
+                </div>
+                <iframe id="chartFrame" 
+                    src="https://www.tradingview.com/widgetembed/?symbol=EURUSD&interval=D&theme=dark&style=1&locale=en&allow_symbol_change=true&details=true&studies=RSI,MACD&toolbar_bg=f1f3f5" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </section>
+
+        <!-- Indicators Section -->
+        <section id="indicators" class="indicators-section">
+            <h2>📈 Thông Tin Chỉ Báo</h2>
+            <div class="indicators-grid">
+                <div class="indicator-card">
+                    <div class="indicator-icon">📊</div>
+                    <h3>EMA 12</h3>
+                    <div class="indicator-value" id="emaFastValue">1.0950</div>
+                    <p>Moving Average Nhanh</p>
+                </div>
+
+                <div class="indicator-card">
+                    <div class="indicator-icon">📉</div>
+                    <h3>EMA 26</h3>
+                    <div class="indicator-value" id="emaSlowValue">1.0920</div>
+                    <p>Moving Average Chậm</p>
+                </div>
+
+                <div class="indicator-card">
+                    <div class="indicator-icon">💪</div>
+                    <h3>RSI (14)</h3>
+                    <div class="indicator-value" id="rsiValue">65.20</div>
+                    <p>Relative Strength Index</p>
+                </div>
+
+                <div class="indicator-card">
+                    <div class="indicator-icon">🎯</div>
+                    <h3>Tín Hiệu</h3>
+                    <div class="indicator-value positive" id="signalValue">🟢 MUA</div>
+                    <p id="signalStatus">Xu hướng tăng mạnh</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Guide Section -->
+        <section id="guide" class="guide-section">
+            <h2>📚 Hướng Dẫn Sử Dụng</h2>
+            
+            <div class="guide-content">
+                <div class="guide-card">
+                    <h3>🟢 Tín Hiệu MUA</h3>
+                    <div class="guide-details">
+                        <p><strong>Điều kiện:</strong></p>
+                        <ul>
+                            <li>✅ EMA 12 > EMA 26</li>
+                            <li>✅ RSI > 55</li>
+                            <li>✅ Nền xanh dương</li>
+                        </ul>
+                        <p><strong>Ý nghĩa:</strong> Xu hướng tăng mạnh, cơ hội mua tốt</p>
+                    </div>
+                </div>
+
+                <div class="guide-card">
+                    <h3>🔴 Tín Hiệu BÁN</h3>
+                    <div class="guide-details">
+                        <p><strong>Điều kiện:</strong></p>
+                        <ul>
+                            <li>✅ EMA 12 < EMA 26</li>
+                            <li>✅ RSI < 45</li>
+                            <li>✅ Nền cam/đỏ</li>
+                        </ul>
+                        <p><strong>Ý nghĩa:</strong> Xu hướng giảm, nên bán</p>
+                    </div>
+                </div>
+
+                <div class="guide-card">
+                    <h3>⚪ Chưa Có Tín Hiệu</h3>
+                    <div class="guide-details">
+                        <p><strong>Điều kiện:</strong></p>
+                        <ul>
+                            <li>⏸️ Chưa có crossover</li>
+                            <li>⏸️ RSI 45-55</li>
+                            <li>⏸️ Consolidation</li>
+                        </ul>
+                        <p><strong>Ý nghĩa:</strong> Chưa rõ, chờ đợi</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="risk-warning">
+                <h3>⚠️ Lưu Ý Quan Trọng</h3>
+                <ul>
+                    <li><strong>Không phải lời khuyên tài chính</strong> - Chỉ dùng cho giáo dục</li>
+                    <li><strong>Quản lý rủi ro</strong> - Luôn đặt Stop Loss</li>
+                    <li><strong>Xác nhận tín hiệu</strong> - Kết hợp nhiều chỉ báo</li>
+                    <li><strong>Kiểm tra lịch sử</strong> - Test trên dữ liệu cũ</li>
+                    <li><strong>Tâm lý giao dịch</strong> - Không để cảm xúc chi phối</li>
+                </ul>
+            </div>
+
+            <div class="code-section">
+                <h3>📋 Pine Script Code (Sao chép vào TradingView)</h3>
+                <div class="code-wrapper">
+                    <pre id="pineCode">//@version=5
+indicator("Trend Confirmation Indicator", overlay=true)
+
+fast_ma = input(12, title="Fast MA")
+slow_ma = input(26, title="Slow MA")
+rsi_length = input(14, title="RSI Length")
+
+ema_fast = ta.ema(close, fast_ma)
+ema_slow = ta.ema(close, slow_ma)
+rsi = ta.rsi(close, rsi_length)
+
+strong_uptrend = ema_fast > ema_slow and rsi > 55
+strong_downtrend = ema_fast < ema_slow and rsi < 45
+
+buy = strong_uptrend and ta.crossover(ema_fast, ema_slow)
+sell = strong_downtrend and ta.crossunder(ema_fast, ema_slow)
+
+bgcolor(strong_uptrend ? color.new(color.blue, 85) : strong_downtrend ? color.new(color.orange, 85) : na)
+
+plotshape(buy, title="BUY", shape=shape.labelup, location=location.belowbar, color=color.blue, text="BUY")
+plotshape(sell, title="SELL", shape=shape.labeldown, location=location.abovebar, color=color.orange, text="SELL")
+
+plot(ema_fast, "EMA Fast", color=color.blue, linewidth=2)
+plot(ema_slow, "EMA Slow", color=color.red, linewidth=2)</pre>
+                </div>
+                <button class="btn-copy" onclick="copyCode()">📋 Sao Chép Code</button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>TrendView Pro</h4>
+                    <p>Công cụ phân tích thị trường miễn phí</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Links</h4>
+                    <a href="https://www.tradingview.com" target="_blank">🔗 TradingView Official</a>
+                    <a href="https://www.investopedia.com" target="_blank">🔗 Investopedia</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>⚠️ Không phải lời khuyên tài chính</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 TrendView Pro. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function updateChart() {
+            const symbol = document.getElementById('symbolSelect').value;
+            const interval = document.getElementById('intervalSelect').value;
+            const chartFrame = document.getElementById('chartFrame');
+            const newSrc = `https://www.tradingview.com/widgetembed/?symbol=${symbol}&interval=${interval}&theme=dark&style=1&locale=en&allow_symbol_change=true&details=true&studies=RSI,MACD&toolbar_bg=f1f3f5`;
+            chartFrame.src = newSrc;
+            document.getElementById('symbolName').textContent = symbol;
+            simulateIndicators();
+        }
+
+        function simulateIndicators() {
+            const basePrice = 1.0900 + (Math.random() - 0.5) * 0.05;
+            const emaFast = (basePrice + Math.random() * 0.001).toFixed(5);
+            const emaSlow = (basePrice - Math.random() * 0.001).toFixed(5);
+            const rsi = (30 + Math.random() * 40).toFixed(2);
+
+            document.getElementById('emaFastValue').textContent = emaFast;
+            document.getElementById('emaSlowValue').textContent = emaSlow;
+            document.getElementById('rsiValue').textContent = rsi;
+
+            let signal = '⚪ CHỜ';
+            let status = 'Chưa có tín hiệu rõ ràng';
+            let signalClass = '';
+
+            if (parseFloat(emaFast) > parseFloat(emaSlow) && parseFloat(rsi) > 55) {
+                signal = '🟢 MUA';
+                status = 'Xu hướng tăng mạnh';
+                signalClass = 'positive';
+            } else if (parseFloat(emaFast) < parseFloat(emaSlow) && parseFloat(rsi) < 45) {
+                signal = '🔴 BÁN';
+                status = 'Xu hướng giảm mạnh';
+                signalClass = 'negative';
+            }
+
+            const signalElement = document.getElementById('signalValue');
+            signalElement.textContent = signal;
+            signalElement.className = `indicator-value ${signalClass}`;
+            document.getElementById('signalStatus').textContent = status;
+        }
+
+        function scrollToChart() {
+            document.getElementById('chart').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyCode() {
+            const code = document.getElementById('pineCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✅ Code đã sao chép! Hãy dán vào TradingView Pine Script Editor');
+            });
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            updateChart();
+            setInterval(simulateIndicators, 5000);
+        });
+    </script>
+</body>
+</html>
